@@ -6,8 +6,13 @@ import '../models/project.dart';
 class ApiService {
   static const String baseUrl = 'http://localhost/api/v1';
 
-  Future<PaginatedProjects> fetchProjects({int page = 1}) async {
-    final url = Uri.parse('$baseUrl/projects?page=$page');
+  Future<PaginatedProjects> fetchProjects({int page = 1, String? search}) async {
+    final queryParams = {
+      'page': page.toString(),
+      if (search != null && search.isNotEmpty) 'search': search,
+    };
+
+    final url = Uri.parse('$baseUrl/projects').replace(queryParameters: queryParams);
     final resp = await http.get(url, headers: {'Accept': 'application/json'});
 
     if (resp.statusCode == 200) {

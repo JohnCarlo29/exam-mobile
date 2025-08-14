@@ -20,6 +20,9 @@ class ProjectsController extends GetxController {
   final RxInt lastPage = 1.obs;
   final RxBool hasMoreData = true.obs;
 
+  // Search query
+  final RxString searchQuery = ''.obs;
+
   @override
   void onInit() {
     super.onInit();
@@ -39,7 +42,10 @@ class ProjectsController extends GetxController {
       isLoading.value = true;
       error.value = '';
 
-      final result = await apiService.fetchProjects(page: currentPage.value);
+      final result = await apiService.fetchProjects(
+        page: currentPage.value,
+        search: searchQuery.value,
+      );
 
       if (refresh) {
         projects.clear();
@@ -57,6 +63,11 @@ class ProjectsController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  void search(String query) {
+    searchQuery.value = query;
+    fetchProjects(refresh: true);
   }
 
   Future<bool> addProject({
