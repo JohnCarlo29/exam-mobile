@@ -1,16 +1,18 @@
 import 'dart:convert';
+import 'package:exam/models/paginated_project.dart';
 import 'package:http/http.dart' as http;
 import '../models/project.dart';
 
 class ApiService {
   static const String baseUrl = 'http://localhost/api/v1';
 
-  Future<List<Project>> fetchProjects() async {
-    final url = Uri.parse('$baseUrl/projects');
+  Future<PaginatedProjects> fetchProjects({int page = 1}) async {
+    final url = Uri.parse('$baseUrl/projects?page=$page');
     final resp = await http.get(url, headers: {'Accept': 'application/json'});
+
     if (resp.statusCode == 200) {
-      final List data = json.decode(resp.body);
-      return data.map((e) => Project.fromJson(e)).toList();
+      final data = json.decode(resp.body);
+      return PaginatedProjects.fromJson(data);
     } else {
       throw Exception('Failed to load projects (${resp.statusCode})');
     }

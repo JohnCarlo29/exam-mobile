@@ -15,18 +15,43 @@ class ProjectsController extends GetxController {
   // Error message
   final RxString error = ''.obs;
 
+  // Pagination states
+  final RxInt currentPage = 1.obs;
+  final RxInt lastPage = 1.obs;
+  final RxBool hasMoreData = true.obs;
+
   @override
   void onInit() {
     super.onInit();
     fetchProjects();
   }
 
-  Future<void> fetchProjects() async {
-    isLoading.value = true;
-    error.value = '';
+  Future<void> fetchProjects({bool refresh = false}) async {
+    if (refresh) {
+      currentPage.value = 1;
+      projects.clear();
+      hasMoreData.value = true;
+    }
+
+    if (!hasMoreData.value && !refresh) return;
+
     try {
-      final list = await apiService.fetchProjects();
-      projects.assignAll(list);
+      isLoading.value = true;
+      error.value = '';
+
+      final result = await apiService.fetchProjects(page: currentPage.value);
+
+      if (refresh) {
+        projects.clear();
+      }
+
+      projects.addAll(result.data);
+      lastPage.value = result.lastPage;
+      hasMoreData.value = result.nextPageUrl != null;
+
+      if (hasMoreData.value) {
+        currentPage.value++;
+      }
     } catch (e) {
       error.value = e.toString();
     } finally {
