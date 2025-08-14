@@ -58,7 +58,11 @@ class _EditProjectPageState extends State<EditProjectPage> {
     final ProjectsController ctrl = Get.find();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit Project')),
+      appBar: AppBar(
+        title: const Text('Edit Project'),
+        centerTitle: true,
+        elevation: 2,
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -69,24 +73,37 @@ class _EditProjectPageState extends State<EditProjectPage> {
                 key: _formKey,
                 child: ListView(
                   children: [
+                    // Project Name
                     TextFormField(
                       controller: _nameCtrl,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Project Name',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        prefixIcon: const Icon(Icons.work_outline),
                       ),
                       validator: (v) => (v == null || v.trim().isEmpty)
                           ? 'Enter project name'
                           : null,
                     ),
                     const SizedBox(height: 12),
+
+                    // Description
                     TextFormField(
                       controller: _descCtrl,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Description (optional)',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        prefixIcon: const Icon(Icons.description_outlined),
                       ),
                       maxLines: 3,
                     ),
                     const SizedBox(height: 12),
+
+                    // Status dropdown
                     DropdownButtonFormField<String>(
                       value: _status,
                       items: ['draft', 'active', 'done']
@@ -104,15 +121,26 @@ class _EditProjectPageState extends State<EditProjectPage> {
                           });
                         }
                       },
-                      decoration: const InputDecoration(labelText: 'Status'),
+                      decoration: InputDecoration(
+                        labelText: 'Status',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        prefixIcon: const Icon(Icons.flag_outlined),
+                      ),
                     ),
                     const SizedBox(height: 12),
+
+                    // Due date picker
                     InkWell(
                       onTap: _pickDueDate,
                       child: InputDecorator(
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Due Date',
-                          border: OutlineInputBorder(),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          prefixIcon: const Icon(Icons.calendar_today_outlined),
                         ),
                         child: Text(
                           _dueDate != null
@@ -127,48 +155,64 @@ class _EditProjectPageState extends State<EditProjectPage> {
                       ),
                     ),
                     const SizedBox(height: 20),
+
+                    // Save button
                     SizedBox(
                       width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          if (!_formKey.currentState!.validate()) return;
-
-                          final success = await ctrl.editProject(
-                            id: project.id!,
-                            name: _nameCtrl.text.trim(),
-                            description: _descCtrl.text.trim().isEmpty
-                                ? null
-                                : _descCtrl.text.trim(),
-                            status: _status,
-                            dueDate: _dueDate != null
-                                ? DateFormat('yyyy-MM-dd').format(_dueDate!)
-                                : null,
-                          );
-
-                          if (success) {
-                            Get.back();
-                            Get.snackbar(
-                              'Updated',
-                              'Project updated',
-                              snackPosition: SnackPosition.BOTTOM,
-                            );
-                          } else {
-                            Get.snackbar(
-                              'Error',
-                              ctrl.error.value,
-                              snackPosition: SnackPosition.BOTTOM,
-                            );
-                          }
-                        },
-                        child: ctrl.isLoading.value
+                      child: ElevatedButton.icon(
+                        icon: ctrl.isLoading.value
                             ? const SizedBox(
-                                height: 20,
-                                width: 20,
+                                height: 18,
+                                width: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
+                                  valueColor:
+                                      AlwaysStoppedAnimation<Color>(Colors.white),
                                 ),
                               )
-                            : const Text('Save Changes'),
+                            : const Icon(Icons.save_outlined),
+                        label: Text(
+                          ctrl.isLoading.value ? 'Saving...' : 'Save Changes',
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: ctrl.isLoading.value
+                            ? null
+                            : () async {
+                                if (!_formKey.currentState!.validate()) return;
+
+                                final success = await ctrl.editProject(
+                                  id: project.id!,
+                                  name: _nameCtrl.text.trim(),
+                                  description: _descCtrl.text.trim().isEmpty
+                                      ? null
+                                      : _descCtrl.text.trim(),
+                                  status: _status,
+                                  dueDate: _dueDate != null
+                                      ? DateFormat('yyyy-MM-dd').format(_dueDate!)
+                                      : null,
+                                );
+
+                                if (success) {
+                                  Get.back();
+                                  Get.snackbar(
+                                    'Updated',
+                                    'Project updated successfully',
+                                    snackPosition: SnackPosition.BOTTOM,
+                                  );
+                                } else {
+                                  Get.snackbar(
+                                    'Error',
+                                    ctrl.error.value,
+                                    snackPosition: SnackPosition.BOTTOM,
+                                  );
+                                }
+                              },
                       ),
                     ),
                   ],

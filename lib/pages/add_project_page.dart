@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart'; // For formatting
+import 'package:intl/intl.dart';
 import '../controllers/projects_controller.dart';
 
 class AddProjectPage extends StatefulWidget {
@@ -40,12 +40,27 @@ class _AddProjectPageState extends State<AddProjectPage> {
     }
   }
 
+  Color _statusColor(String status) {
+    switch (status) {
+      case 'active':
+        return Colors.blue;
+      case 'done':
+        return Colors.green;
+      case 'draft':
+      default:
+        return Colors.grey;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ProjectsController ctrl = Get.find();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Project')),
+      appBar: AppBar(
+        title: const Text('Add Project'),
+        centerTitle: true,
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -56,33 +71,66 @@ class _AddProjectPageState extends State<AddProjectPage> {
                 key: _formKey,
                 child: ListView(
                   children: [
+                    const Text(
+                      "Project Details",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
                     TextFormField(
                       controller: _nameCtrl,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Project Name',
+                        prefixIcon: const Icon(Icons.work_outline),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       validator: (v) => (v == null || v.trim().isEmpty)
                           ? 'Enter project name'
                           : null,
                     ),
                     const SizedBox(height: 12),
+
                     TextFormField(
                       controller: _descCtrl,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Description (optional)',
+                        prefixIcon: const Icon(Icons.description_outlined),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       maxLines: 3,
                     ),
+                    const SizedBox(height: 20),
+
+                    const Text(
+                      "Status & Due Date",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 12),
 
-                    // Status dropdown
                     DropdownButtonFormField<String>(
                       value: _status,
                       items: ['draft', 'active', 'done']
                           .map(
                             (status) => DropdownMenuItem(
                               value: status,
-                              child: Text(status.capitalizeFirst ?? status),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.circle,
+                                      color: _statusColor(status), size: 12),
+                                  const SizedBox(width: 8),
+                                  Text(status.capitalizeFirst ?? status),
+                                ],
+                              ),
                             ),
                           )
                           .toList(),
@@ -93,35 +141,52 @@ class _AddProjectPageState extends State<AddProjectPage> {
                           });
                         }
                       },
-                      decoration: const InputDecoration(labelText: 'Status'),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Due date picker
-                    InkWell(
-                      onTap: _pickDueDate,
-                      child: InputDecorator(
-                        decoration: const InputDecoration(
-                          labelText: 'Due Date',
-                          border: OutlineInputBorder(),
-                        ),
-                        child: Text(
-                          _dueDate != null
-                              ? DateFormat('yyyy-MM-dd').format(_dueDate!)
-                              : 'Tap to select date',
-                          style: TextStyle(
-                            color: _dueDate != null
-                                ? Colors.black
-                                : Colors.grey[600],
-                          ),
+                      decoration: InputDecoration(
+                        labelText: 'Status',
+                        prefixIcon: const Icon(Icons.flag_outlined),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 12),
+
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.black87,
+                        side: const BorderSide(color: Colors.grey),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 14, horizontal: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _pickDueDate,
+                      icon: const Icon(Icons.calendar_today),
+                      label: Text(
+                        _dueDate != null
+                            ? "Due: ${DateFormat('yyyy-MM-dd').format(_dueDate!)}"
+                            : "Select Due Date",
+                        style: TextStyle(
+                          color: _dueDate != null
+                              ? Colors.black87
+                              : Colors.grey[600],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
 
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          backgroundColor: Colors.blue,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                         onPressed: () async {
                           if (!_formKey.currentState!.validate()) return;
 
@@ -156,10 +221,17 @@ class _AddProjectPageState extends State<AddProjectPage> {
                                 height: 20,
                                 width: 20,
                                 child: CircularProgressIndicator(
+                                  color: Colors.white,
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text('Create Project'),
+                            : const Text(
+                                'Create Project',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                       ),
                     ),
                   ],

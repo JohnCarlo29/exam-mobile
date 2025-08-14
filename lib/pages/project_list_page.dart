@@ -6,6 +6,32 @@ import '../models/project.dart';
 class ProjectListPage extends StatelessWidget {
   const ProjectListPage({super.key});
 
+  Color _statusColor(String? status) {
+    switch (status) {
+      case 'active':
+        return Colors.blue;
+      case 'done':
+        return Colors.green;
+      case 'draft':
+        return Colors.grey;
+      default:
+        return Colors.black54;
+    }
+  }
+
+  IconData _statusIcon(String? status) {
+    switch (status) {
+      case 'active':
+        return Icons.play_arrow;
+      case 'done':
+        return Icons.check_circle;
+      case 'draft':
+        return Icons.pending;
+      default:
+        return Icons.help_outline;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ProjectsController ctrl = Get.find();
@@ -13,6 +39,7 @@ class ProjectListPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Projects'),
+        centerTitle: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -59,78 +86,129 @@ class ProjectListPage extends StatelessWidget {
 
                     return Card(
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                       ),
+                      elevation: 3,
                       margin: const EdgeInsets.symmetric(vertical: 6),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: 12,
-                        ),
-                        title: Text(
-                          p.name,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(p.description ?? '-'),
-                            const SizedBox(height: 4),
-                            Text('Status: ${p.status ?? '—'}'),
-                            Text('Due: ${p.dueDate ?? '—'}'),
-                          ],
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.edit, color: Colors.blue),
-                              onPressed: () =>
-                                  Get.toNamed('/edit', arguments: p),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.all(8),
+                          leading: CircleAvatar(
+                            backgroundColor: _statusColor(p.status),
+                            radius: 24,
+                            child: Icon(
+                              _statusIcon(p.status),
+                              color: Colors.white,
+                              size: 20,
                             ),
-                            IconButton(
-                              icon: const Icon(Icons.delete, color: Colors.red),
-                              onPressed: () async {
-                                final confirm = await Get.dialog<bool>(
-                                  AlertDialog(
-                                    title: const Text('Delete Project'),
-                                    content: Text(
-                                      'Are you sure you want to delete "${p.name}"?',
+                          ),
+                          title: Text(
+                            p.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (p.description != null &&
+                                  p.description!.trim().isNotEmpty)
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.only(top: 4, bottom: 4),
+                                  child: Text(
+                                    p.description!,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.black87,
                                     ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () =>
-                                            Get.back(result: false),
-                                        child: const Text('Cancel'),
-                                      ),
-                                      TextButton(
-                                        onPressed: () => Get.back(result: true),
-                                        child: const Text('Delete'),
-                                      ),
-                                    ],
                                   ),
-                                );
-                                if (confirm == true) {
-                                  final success = await ctrl.removeProject(
-                                    p.id!,
+                                ),
+                              Row(
+                                children: [
+                                  const Icon(Icons.flag, size: 14),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    p.status ?? '—',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: _statusColor(p.status),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  const Icon(Icons.calendar_today, size: 14),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    p.dueDate ?? '—',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          trailing: Wrap(
+                            spacing: 4,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.edit,
+                                    color: Colors.blue),
+                                tooltip: 'Edit',
+                                onPressed: () =>
+                                    Get.toNamed('/edit', arguments: p),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.delete,
+                                    color: Colors.red),
+                                tooltip: 'Delete',
+                                onPressed: () async {
+                                  final confirm = await Get.dialog<bool>(
+                                    AlertDialog(
+                                      title: const Text('Delete Project'),
+                                      content: Text(
+                                        'Are you sure you want to delete "${p.name}"?',
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Get.back(result: false),
+                                          child: const Text('Cancel'),
+                                        ),
+                                        TextButton(
+                                          onPressed: () =>
+                                              Get.back(result: true),
+                                          child: const Text('Delete'),
+                                        ),
+                                      ],
+                                    ),
                                   );
-                                  if (success) {
-                                    Get.snackbar(
-                                      'Deleted',
-                                      'Project removed',
-                                      snackPosition: SnackPosition.BOTTOM,
+                                  if (confirm == true) {
+                                    final success = await ctrl.removeProject(
+                                      p.id!,
                                     );
-                                  } else {
-                                    Get.snackbar(
-                                      'Error',
-                                      ctrl.error.value,
-                                      snackPosition: SnackPosition.BOTTOM,
-                                    );
+                                    if (success) {
+                                      Get.snackbar(
+                                        'Deleted',
+                                        'Project removed',
+                                        snackPosition: SnackPosition.BOTTOM,
+                                      );
+                                    } else {
+                                      Get.snackbar(
+                                        'Error',
+                                        ctrl.error.value,
+                                        snackPosition: SnackPosition.BOTTOM,
+                                      );
+                                    }
                                   }
-                                }
-                              },
-                            ),
-                          ],
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -141,10 +219,11 @@ class ProjectListPage extends StatelessWidget {
           );
         }),
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Get.toNamed('/add'),
         tooltip: 'Add Project',
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text("Add"),
       ),
     );
   }
